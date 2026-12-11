@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "MyDoc",
+    "slug": "mydoc",
+    "scheme": "mydoc",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.mydoc.app"
+    },
+    "android": {
+      "package": "com.mydoc.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#F4F7FB"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "extra": {
+      "platforms": ["ios", "android"]
+    }
+  }
+}
