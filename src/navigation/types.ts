@@ -1,6 +1,6 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
 
-import type { Branch, ClinicService, JournalRecord, Patient, PatientSeeing } from '../api/types';
+import type { BookingStaff, Branch, ClinicService, JournalRecord, Patient, PatientSeeing } from '../api/types';
 
 export type HomeStackParamList = {
   Home: undefined;
@@ -29,6 +29,17 @@ export type MoreStackParamList = {
   Examinations: { patientId?: number } | undefined;
   ExaminationDetail: { seeing: PatientSeeing };
   Sources: undefined;
+  AttachmentRequests: undefined;
+};
+
+export type ClientStackParamList = {
+  ClientHome: undefined;
+  ClinicPick: undefined;
+  Doctors: { branchId: number; branchName: string; patientId: number };
+  BookingHelp: { branchId: number; branchName: string; patientId: number };
+  BodyConcerns: { branchId: number; patientId: number; areaId: string };
+  PregnancyDoctors: { branchId: number; patientId: number };
+  BookTime: { branchId: number; patientId: number; doctor: BookingStaff };
 };
 
 export type RootTabParamList = {

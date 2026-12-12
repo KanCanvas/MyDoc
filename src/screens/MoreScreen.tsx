@@ -7,7 +7,8 @@ import { Button, Screen, ScreenHeader } from '../components/ui';
 import type { MoreStackParamList } from '../navigation/types';
 import { colors, radius } from '../theme/colors';
 
-const links: Array<{ title: string; text: string; screen: 'Branches' | 'Examinations' | 'Sources' }> = [
+const links: Array<{ title: string; text: string; screen: 'Branches' | 'Examinations' | 'Sources' | 'AttachmentRequests' }> = [
+  { title: 'Заявки', text: 'Прикрепление пациентов к клинике', screen: 'AttachmentRequests' },
   { title: 'Филиалы', text: 'Название, директор и БИН', screen: 'Branches' },
   { title: 'Осмотры', text: 'Карты осмотров пациентов', screen: 'Examinations' },
   { title: 'Источники', text: 'Откуда приходят пациенты', screen: 'Sources' },

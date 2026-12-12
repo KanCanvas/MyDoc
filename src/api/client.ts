@@ -12,6 +12,12 @@ export function setApiToken(token: string): void {
   invalidateCache();
 }
 
+export function ensureApiToken(token: string): void {
+  const next = token.trim();
+  if (apiToken === next) return;
+  setApiToken(next);
+}
+
 const cache = new Map<string, { expires: number; value: ApiEnvelope<unknown> }>();
 const CACHE_MS = 20_000;
 

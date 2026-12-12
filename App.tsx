@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { SessionProvider, useSession } from './src/auth/session';
+import { ClientNavigator } from './src/navigation/ClientNavigator';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { LoginScreen } from './src/screens/LoginScreen';
 import { colors } from './src/theme/colors';
@@ -21,15 +22,22 @@ const navigationTheme = {
 };
 
 function Gate() {
-  const { token } = useSession();
-  if (!token) {
-    return <LoginScreen />;
+  const { role } = useSession();
+  if (role === 'subscriber') {
+    return (
+      <NavigationContainer theme={navigationTheme}>
+        <RootNavigator />
+      </NavigationContainer>
+    );
   }
-  return (
-    <NavigationContainer theme={navigationTheme}>
-      <RootNavigator />
-    </NavigationContainer>
-  );
+  if (role === 'client') {
+    return (
+      <NavigationContainer theme={navigationTheme}>
+        <ClientNavigator />
+      </NavigationContainer>
+    );
+  }
+  return <LoginScreen />;
 }
 
 export default function App() {

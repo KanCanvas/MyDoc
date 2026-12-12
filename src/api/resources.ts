@@ -1,9 +1,15 @@
-import { apiGet, apiPost, invalidateCache } from './client';
+import { API_TOKEN } from '../config/api';
+import { apiGet, apiPost, ensureApiToken, invalidateCache } from './client';
 import type {
+  BookingAvailability,
+  BookingServicesPayload,
+  BookingStaff,
   Branch,
   ClinicService,
   Country,
+  CreateAppointmentPayload,
   CreatePatientPayload,
+  CreatedAppointment,
   CreatedPatient,
   JournalRecord,
   Pagination,
@@ -129,6 +135,79 @@ function normalizeJournal(raw: JournalRecord & { 'reg_from '?: number }): Journa
     reg_from: raw.reg_from ?? raw['reg_from '],
     details: raw.details ?? [],
   };
+}
+
+function openClinicAccess(): void {
+  ensureApiToken(API_TOKEN);
+}
+
+export async function getClinicBranches(): Promise<Page<Branch>> {
+  openClinicAccess();
+  return getBranches({ limit: 50 }, true);
+}
+
+export async function getBookingStaff(branchId: number, serviceIds?: string): Promise<BookingStaff[]> {
+  openClinicAccess();
+  const response = await apiGet<BookingStaff[]>(
+    'bookingstaff',
+    { branch_id: branchId, service_ids: serviceIds },
+    true,
+  );
+  return asList(response.Data);
+}
+
+export async function getBookingServices(branchId: number, staffId?: number): Promise<BookingServicesPayload> {
+  openClinicAccess();
+  const response = await apiGet<BookingServicesPayload>(
+    'bookingservices',
+    { branch_id: branchId, staff_id: staffId },
+    true,
+  );
+  const data = response.Data;
+  if (!data || !Array.isArray(data.services)) {
+    return { categories: [], services: [] };
+  }
+  return {
+    categories: data.categories ?? [],
+    services: data.services,
+  };
+}
+
+export async function getBookingAvailability(params: {
+  branchId: number;
+  serviceIds: string;
+  staffId: number;
+  datetime?: string;
+}): Promise<BookingAvailability> {
+  openClinicAccess();
+  const response = await apiGet<BookingAvailability>(
+    'bookingavailability',
+    {
+      branch_id: params.branchId,
+      service_ids: params.serviceIds,
+      staff_id: params.staffId,
+      datetime: params.datetime,
+    },
+    true,
+  );
+  if (!response.Data) {
+    throw new Error('Сервер не вернул свободное время.');
+  }
+  return {
+    ...response.Data,
+    slots: response.Data.slots ?? [],
+    available_dates: response.Data.available_dates ?? [],
+  };
+}
+
+export async function createAppointment(payload: CreateAppointmentPayload): Promise<CreatedAppointment> {
+  openClinicAccess();
+  invalidateCache('journal');
+  const response = await apiPost<CreatedAppointment>('appointments', payload);
+  if (!response.Data?.id) {
+    throw new Error('Сервер не вернул номер записи.');
+  }
+  return response.Data;
 }
 
 function normalizeCountry(raw: Country | Record<string, unknown>): Country {

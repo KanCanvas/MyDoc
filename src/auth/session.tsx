@@ -2,22 +2,32 @@ import { createContext, ReactNode, useContext, useMemo, useState } from 'react';
 
 import { invalidateCache, setApiToken } from '../api/client';
 import { getBranches } from '../api/resources';
+import { matchClientAccount, type ClientProfile } from './clientAccount';
+
+type Role = 'subscriber' | 'client';
 
 type SessionContextValue = {
+  role: Role | null;
   token: string | null;
-  login: (token: string) => Promise<void>;
+  client: ClientProfile | null;
+  loginSubscriber: (token: string) => Promise<void>;
+  loginClient: (phone: string, password: string) => Promise<void>;
   logout: () => void;
 };
 
 const SessionContext = createContext<SessionContextValue | null>(null);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
+  const [role, setRole] = useState<Role | null>(null);
   const [token, setToken] = useState<string | null>(null);
+  const [client, setClient] = useState<ClientProfile | null>(null);
 
   const value = useMemo<SessionContextValue>(
     () => ({
+      role,
       token,
-      async login(nextToken: string) {
+      client,
+      async loginSubscriber(nextToken: string) {
         const trimmed = nextToken.trim();
         if (!trimmed) {
           throw new Error('Введите токен подписчика.');
@@ -29,15 +39,30 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           setApiToken('');
           throw cause;
         }
+        setClient(null);
         setToken(trimmed);
+        setRole('subscriber');
+      },
+      async loginClient(phone: string, password: string) {
+        const profile = matchClientAccount(phone, password);
+        if (!profile) {
+          throw new Error('Неверный номер телефона или пароль.');
+        }
+        setApiToken('');
+        invalidateCache();
+        setToken(null);
+        setClient(profile);
+        setRole('client');
       },
       logout() {
         setApiToken('');
         invalidateCache();
         setToken(null);
+        setClient(null);
+        setRole(null);
       },
     }),
-    [token],
+    [role, token, client],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

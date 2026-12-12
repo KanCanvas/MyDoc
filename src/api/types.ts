@@ -164,6 +164,80 @@ export type CreatedPatient = {
   id: number;
 };
 
+export type BookingService = {
+  id: number;
+  cat_id: number;
+  branch_id: number;
+  name: string;
+  cost: number;
+  minCost: number;
+  maxCost: number;
+  duration: number;
+  isonline: number;
+  status: number;
+  slots_count: number;
+  max_window: number;
+  first_date: string;
+};
+
+export type BookingServicesPayload = {
+  categories: ServiceCategory[];
+  services: BookingService[];
+};
+
+export type BookingStaff = {
+  id: number;
+  fullname: string;
+  position: string;
+  photo: string | null;
+  reviews_count: number;
+  rating: number | null;
+  duration: number | null;
+  cost: number | null;
+  sort: string | null;
+};
+
+export type BookingSlot = {
+  from: number;
+  to: number;
+  from_time: string;
+  to_time: string;
+};
+
+export type BookingAvailability = {
+  date: string | null;
+  date_ts: number | null;
+  master_id: number;
+  service_ids: number[];
+  min_duration: number | null;
+  slots: BookingSlot[];
+  available_dates: string[];
+};
+
+export type CreateAppointmentPayload = {
+  branch_id: number;
+  master_id: number;
+  service_ids: string;
+  day: string;
+  time_from: string;
+  country_id: number;
+  source: number;
+  cl_id: number;
+};
+
+export type CreatedAppointment = {
+  id: number;
+  token: string;
+  day: string;
+  time_from: string;
+  time_to: string;
+  master_id: number;
+  patient_id: number;
+  is_new_patient: boolean;
+  total_cost: number;
+  duration: number;
+};
+
 export function isCursorPagination(value: Pagination): value is CursorPagination {
   return value != null && 'HasMore' in value;
 }
