@@ -12,6 +12,7 @@ import {
   getPatientSources,
 } from '../api/resources';
 import type { BookingAvailability, BookingService, BookingSlot, Country, CreatedAppointment } from '../api/types';
+import { consultationServices } from '../booking/bodyGuide';
 import { Banner, Button, Card, InfoRow, LoadingBlock, Screen } from '../components/ui';
 import type { ClientStackParamList } from '../navigation/types';
 import { colors, radius } from '../theme/colors';
@@ -41,7 +42,7 @@ function countryIdOf(countries: Country[]): number {
 export function BookTimeScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<ClientStackParamList>>();
   const route = useRoute<RouteProp<ClientStackParamList, 'BookTime'>>();
-  const { branchId, patientId, doctor } = route.params;
+  const { branchId, patientId, doctor, concernId } = route.params;
   const [services, setServices] = useState<BookingService[]>([]);
   const [serviceId, setServiceId] = useState<number | null>(null);
   const [sourceId, setSourceId] = useState<number | null>(null);
@@ -66,7 +67,12 @@ export function BookTimeScreen() {
           getCountries(true).catch(() => [] as Country[]),
         ]);
         if (!active) return;
-        setServices(catalog.services);
+        const offered = concernId ? consultationServices(catalog.services, concernId) : catalog.services;
+        setServices(offered);
+        if (offered.length === 1) {
+          setServiceId(offered[0].id);
+          loadDay(offered[0].id, offered[0].first_date || undefined);
+        }
         setSourceId(sources[0]?.id ?? null);
         setCountryId(countryIdOf(countries));
         setError(null);
@@ -79,7 +85,7 @@ export function BookTimeScreen() {
     return () => {
       active = false;
     };
-  }, [branchId, doctor.id]);
+  }, [branchId, concernId, doctor.id]);
 
   async function loadDay(nextServiceId: number, datetime?: string) {
     const request = ++dayRequest.current;

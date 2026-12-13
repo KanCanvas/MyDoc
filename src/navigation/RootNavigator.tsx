@@ -16,6 +16,7 @@ import { PatientsScreen } from '../screens/PatientsScreen';
 import { ServiceDetailScreen } from '../screens/ServiceDetailScreen';
 import { ServicesScreen } from '../screens/ServicesScreen';
 import { AttachmentRequestsScreen } from '../screens/AttachmentRequestsScreen';
+import { CancelRequestsScreen } from '../screens/CancelRequestsScreen';
 import { SourcesScreen } from '../screens/SourcesScreen';
 import { colors } from '../theme/colors';
 import type {
@@ -126,6 +127,7 @@ function MoreNavigator() {
       <MoreStack.Screen name="ExaminationDetail" component={ExaminationDetailScreen} options={{ title: 'Осмотр' }} />
       <MoreStack.Screen name="Sources" component={SourcesScreen} options={{ title: 'Источники' }} />
       <MoreStack.Screen name="AttachmentRequests" component={AttachmentRequestsScreen} options={{ title: 'Заявки' }} />
+      <MoreStack.Screen name="CancelRequests" component={CancelRequestsScreen} options={{ title: 'Отмены' }} />
     </MoreStack.Navigator>
   );
 }

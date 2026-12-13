@@ -5,6 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SessionProvider, useSession } from './src/auth/session';
 import { ClientNavigator } from './src/navigation/ClientNavigator';
 import { RootNavigator } from './src/navigation/RootNavigator';
+import { DoctorHomeScreen } from './src/screens/DoctorHomeScreen';
 import { LoginScreen } from './src/screens/LoginScreen';
 import { colors } from './src/theme/colors';
 
@@ -27,6 +28,13 @@ function Gate() {
     return (
       <NavigationContainer theme={navigationTheme}>
         <RootNavigator />
+      </NavigationContainer>
+    );
+  }
+  if (role === 'doctor') {
+    return (
+      <NavigationContainer theme={navigationTheme}>
+        <DoctorHomeScreen />
       </NavigationContainer>
     );
   }

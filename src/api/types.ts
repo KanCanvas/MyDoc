@@ -225,6 +225,14 @@ export type CreateAppointmentPayload = {
   cl_id: number;
 };
 
+export type CancelledAppointment = {
+  id: number;
+  status: number;
+  calling_res: string | number | null;
+  comment: string | null;
+  cancelled_at: string;
+};
+
 export type CreatedAppointment = {
   id: number;
   token: string;

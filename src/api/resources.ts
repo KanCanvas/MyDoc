@@ -1,10 +1,11 @@
 import { API_TOKEN } from '../config/api';
-import { apiGet, apiPost, ensureApiToken, invalidateCache } from './client';
+import { apiDelete, apiGet, apiPost, ensureApiToken, invalidateCache } from './client';
 import type {
   BookingAvailability,
   BookingServicesPayload,
   BookingStaff,
   Branch,
+  CancelledAppointment,
   ClinicService,
   Country,
   CreateAppointmentPayload,
@@ -146,6 +147,30 @@ export async function getClinicBranches(): Promise<Page<Branch>> {
   return getBranches({ limit: 50 }, true);
 }
 
+export async function getClinicDoctors(): Promise<
+  Array<{ id: number; fullname: string; position: string; branchId: number; branchName: string }>
+> {
+  const branches = await getClinicBranches();
+  const doctors: Array<{ id: number; fullname: string; position: string; branchId: number; branchName: string }> = [];
+  const seen = new Set<string>();
+  for (const branch of branches.items) {
+    const staff = await getBookingStaff(branch.id);
+    for (const person of staff) {
+      const key = `${branch.id}:${person.id}`;
+      if (seen.has(key) || !person.fullname.trim()) continue;
+      seen.add(key);
+      doctors.push({
+        id: person.id,
+        fullname: person.fullname.trim(),
+        position: person.position?.trim() || 'Врач',
+        branchId: branch.id,
+        branchName: branch.name,
+      });
+    }
+  }
+  return doctors.sort((left, right) => left.fullname.localeCompare(right.fullname, 'ru'));
+}
+
 export async function getBookingStaff(branchId: number, serviceIds?: string): Promise<BookingStaff[]> {
   openClinicAccess();
   const response = await apiGet<BookingStaff[]>(
@@ -198,6 +223,24 @@ export async function getBookingAvailability(params: {
     slots: response.Data.slots ?? [],
     available_dates: response.Data.available_dates ?? [],
   };
+}
+
+export async function getPatientAppointments(patientId: number): Promise<JournalRecord[]> {
+  openClinicAccess();
+  const page = await getJournal({ patient_id: patientId, limit: 50, rec_status: 1 }, true);
+  return page.items;
+}
+
+export async function cancelAppointment(id: number, branchId: number, comment: string): Promise<CancelledAppointment> {
+  openClinicAccess();
+  const response = await apiDelete<CancelledAppointment>(`appointments/${id}`, {
+    branch_id: branchId,
+    comment,
+  });
+  if (!response.Data?.id) {
+    throw new Error('Сервер не подтвердил отмену записи.');
+  }
+  return response.Data;
 }
 
 export async function createAppointment(payload: CreateAppointmentPayload): Promise<CreatedAppointment> {

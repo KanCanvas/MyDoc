@@ -30,6 +30,7 @@ export type MoreStackParamList = {
   ExaminationDetail: { seeing: PatientSeeing };
   Sources: undefined;
   AttachmentRequests: undefined;
+  CancelRequests: undefined;
 };
 
 export type ClientStackParamList = {
@@ -39,7 +40,9 @@ export type ClientStackParamList = {
   BookingHelp: { branchId: number; branchName: string; patientId: number };
   BodyConcerns: { branchId: number; patientId: number; areaId: string };
   PregnancyDoctors: { branchId: number; patientId: number };
-  BookTime: { branchId: number; patientId: number; doctor: BookingStaff };
+  ConcernDoctors: { branchId: number; patientId: number; areaId: string; concernId: string };
+  BookTime: { branchId: number; patientId: number; doctor: BookingStaff; concernId?: string };
+  MyAppointments: { patientId: number; branchId: number; branchName: string };
 };
 
 export type RootTabParamList = {

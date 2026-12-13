@@ -164,3 +164,9 @@ export function apiPost<T>(path: string, payload: unknown): Promise<ApiEnvelope<
     }),
   );
 }
+
+export function apiDelete<T>(path: string, params?: Query): Promise<ApiEnvelope<T>> {
+  invalidateCache('appointments');
+  invalidateCache('journal');
+  return enqueue(() => execute<T>(`${path}${toQuery(params)}`, { method: 'DELETE' }));
+}

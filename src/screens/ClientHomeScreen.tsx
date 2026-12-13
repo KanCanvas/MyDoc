@@ -70,6 +70,17 @@ export function ClientHomeScreen() {
                   })
                 }
               />
+              <Button
+                label="Мои записи"
+                variant="secondary"
+                onPress={() =>
+                  navigation.navigate('MyAppointments', {
+                    patientId: attachment.patientId as number,
+                    branchId: attachment.branchId,
+                    branchName: attachment.branchName,
+                  })
+                }
+              />
             </Card>
           ) : null}
           {!attachment ? <Button label="Выбрать клинику" onPress={() => navigation.navigate('ClinicPick')} /> : null}
